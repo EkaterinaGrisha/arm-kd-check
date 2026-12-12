@@ -1,0 +1,14 @@
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+backend/data
+data
+.git
+**/build
+**/*.egg-info
+.venv
+models
+out
+**/.mypy_cache
+**/.ruff_cache
