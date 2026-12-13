@@ -503,8 +503,9 @@ def test_numbers_in_their_column_read_by_ocr_without_a_point_start_items(setting
     ]
 
 
-def _field_page(settings, eskd, shift: float = 0.0):
-    """The assembly drawing of the demo kit with a table of GOST 2.106 on its title block, ``shift`` mm to the left."""
+def _field_page(settings, eskd, shift: float = 0.0, head: float = 41.0):
+    """The assembly drawing of the demo kit with a table of GOST 2.106 on its title block, ``shift`` mm to the left,
+    its headers ``head`` mm above the block."""
     doc = load_document(KIT / "Чертежи/АРМ.303411.100 СБ.pdf", KIT, settings)
     page = doc.pages[0]
     geom = title_block.locate(page, settings.forms)
@@ -514,11 +515,12 @@ def _field_page(settings, eskd, shift: float = 0.0):
         box = (x + x0 * mm, y - top * mm, x + (x0 + 2 * len(text)) * mm, y - (top - 3.5) * mm)
         return Line(text, box, 3.5 * mm, words=[Word(text, box)])
 
-    under = (x - 2 * mm, y - 45 * mm, x + 187 * mm, y)  # the table takes this place: its requirements stand above it
+    # the table takes this place: its requirements stand above it
+    under = (x - 2 * mm, y - (head + 4) * mm, x + 187 * mm, y)
     page.lines = [ln for ln in page.lines if not (under[0] <= ln.cx <= under[2] and under[1] <= ln.cy <= under[3])]
     page.lines += [
-        line("Обозначение", 45, 41),
-        line("Наименование", 110, 41),
+        line("Обозначение", 45, head),
+        line("Наименование", 110, head),
         line("Детали", 112, 27),
         line("1", 15, 19),
         line("АРМ.303411.101", 21, 19),
@@ -543,6 +545,30 @@ def test_a_table_on_the_field_of_an_assembly_drawing_is_its_specification(settin
         ("Детали", "АРМ.303411.101", 1.0),
         ("Детали", "АРМ.303411.102", 2.0),
     ]
+
+
+def test_a_long_table_on_the_field_whose_headers_reach_the_top_of_the_sheet_leaves_it_a_drawing(settings, eskd):
+    """160 mm above the block of an A3 sheet the headers stand where those of a specification are looked for."""
+    from kdcheck.pipeline import BaselinePipeline
+
+    doc, page, geom = _field_page(settings, eskd, head=160)
+    assert specification.is_specification(page, settings.forms)
+    pipeline = BaselinePipeline(settings)
+    part = pipeline._classify_and_parse(doc)
+    assert isinstance(part, PartRecord) and part.kind == "assembly_drawing"
+    assert (doc.info.kind, doc.info.designation) == ("assembly_drawing", "АРМ.303411.100 СБ")
+    rows = pipeline.field_specs[doc.id].rows
+    assert [_text(r.designation) for r in rows] == ["АРМ.303411.101", "АРМ.303411.102"]
+
+
+def test_a_specification_with_its_headers_at_the_top_stays_a_specification(settings):
+    from kdcheck.pipeline import BaselinePipeline
+
+    doc = load_document(KIT / SPECS[0], KIT, settings)
+    assert specification.is_specification(doc.pages[0], settings.forms)
+    pipeline = BaselinePipeline(settings)
+    assert pipeline._classify_and_parse(doc) is not None
+    assert doc.info.kind == "specification" and not pipeline.field_specs
 
 
 def test_headers_outside_the_width_of_the_title_block_are_no_table_on_it(settings, eskd):
@@ -598,6 +624,30 @@ def test_a_table_of_variants_writes_the_variant_below_the_designation_of_the_par
     ]
     shown = pipeline._shown_variants(doc, "АРМ.303411.201", lambda pg, ln: False)
     assert [v.value for v in shown] == ["АРМ.303411.201-10"]
+
+
+@pytest.mark.parametrize(
+    ("method", "designation", "shown"),
+    [
+        ("ocr", "ЛPМ.3О3411.201", ["АРМ.303411.201-10"]),  # letters misread, the digits of the part
+        ("ocr", "АРМ.303411.207", []),  # a digit read as another: another part
+        ("text_layer", "ЛPМ.3О3411.201", []),  # a vector sheet is read as written
+    ],
+)
+def test_a_table_of_variants_read_by_ocr_is_placed_by_the_digits_of_the_part(settings, method, designation, shown):
+    from kdcheck.pipeline import BaselinePipeline
+
+    pipeline = BaselinePipeline(settings)
+    doc = load_document(KIT / "Чертежи/АРМ.303411.201 Вал ведомый.pdf", KIT, settings)
+    page = doc.pages[0]
+    page.method = method
+    mm = page.mm
+
+    def line(text: str, x0: float, x1: float, top: float) -> Line:
+        return Line(text, (x0 * mm, top * mm, x1 * mm, (top + 4) * mm), 3.5 * mm)
+
+    page.lines = [line("Обозначение", 60, 90, 160), line(designation, 50, 84, 166), line("-10", 78, 84, 172)]
+    assert [v.value for v in pipeline._shown_variants(doc, "АРМ.303411.201", lambda pg, ln: False)] == shown
 
 
 def test_a_variant_in_the_centre_of_the_column_of_a_designation_set_to_its_left_is_read(settings):

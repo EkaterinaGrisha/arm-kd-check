@@ -51,6 +51,36 @@ def test_a_designation_with_other_letters_but_the_digits_of_the_kit_is_its_own(s
     assert _check(settings, eskd, "ПЕДС.732211.001")[0].value == "ВЕДС.732211.001"
 
 
+PAIR = {"П5С21-5000000 СБ", "П5С21-5000004-А", "П5С21-5000004-Б"}
+
+
+@pytest.mark.parametrize(
+    ("reading", "want"),
+    [
+        ("Р5С21-5000004-А", "П5С21-5000004-А"),  # a letter of the code misread, the letter of the pair read
+        ("П5С21-5000004-6", "П5С21-5000004-Б"),  # «-Б» read as a digit
+        ("П5С21-5000004-5", "П5С21-5000004-Б"),
+    ],
+)
+def test_the_letter_of_a_pair_tells_which_item_of_the_kit_a_row_names(settings, eskd, reading, want):
+    ex, _, changed = _check(settings, eskd, reading, kit=PAIR)
+    assert (ex.value, ex.status, changed) == (want, "conflict", 1)
+
+
+@pytest.mark.parametrize(
+    ("reading", "want"),
+    [
+        ("П5С21-5000004-Б", "П5С21-5000004-Б"),  # its drawing is missing from the kit, the other item stays apart
+        ("П5С21-5000004-6", "П5С21-5000004"),
+        ("П5С21-5000004", "П5С21-5000004"),  # no letter read: either item of the pair
+    ],
+)
+def test_a_row_of_one_item_of_a_pair_never_takes_the_other(settings, eskd, reading, want):
+    kit = PAIR - {"П5С21-5000004-Б"} if reading != "П5С21-5000004" else PAIR
+    ex, notes, changed = _check(settings, eskd, reading, kit=kit)
+    assert (ex.value, ex.status, notes, changed) == (want, None, [], 0)
+
+
 @pytest.mark.parametrize(
     ("reading", "section", "want"),
     [

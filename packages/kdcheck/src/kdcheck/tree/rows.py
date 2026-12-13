@@ -6,9 +6,11 @@ OCR loses the letters of a designation on a raster, the code of the maker most o
 and their file names, are the closed dictionary a row can name. A row read by one of ``row_designations.methods``
 whose designation is not in the dictionary gets the one designation of the dictionary with the same digits, or
 with one digit more or less. A digit read as another one is never forgiven: designations of neighbouring documents
-differ by one digit, and a document missing from the kit must stay missing. The row keeps its reading in ``raw`` and
-its cell as the evidence, gets the ``conflict`` status, and the specification a note with both. A row that writes
-only «-10» names a variant of the row above it and is expanded again from the designation that row got.
+differ by one digit, and a document missing from the kit must stay missing. The letter of a pair of items, «-А» and
+«-Б», is part of the designation and has no digit: a row whose reading has it names the item with the same letter,
+and a «-Б» read as a digit, «-6», names the item «-Б». The row keeps its reading in ``raw`` and its cell as the
+evidence, gets the ``conflict`` status, and the specification a note with both. A row that writes only «-10» names a
+variant of the row above it and is expanded again from the designation that row got.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from kdcheck.normalize.designations import Designations, base_designation, digit
 from kdcheck.schemas import DocumentInfo, Extracted, Specification
 
 _SEPARATORS = re.compile(r"[\s.,\-–—_]+")
+_LETTER = re.compile(r"\d-([А-ЯЁ])(?:-\d{2,3})?$")  # «А1Б23-1234567-Б», with an execution after it too
 
 
 def check_rows(
@@ -42,7 +45,7 @@ def check_rows(
             document = eskd.words.spec_sections.get(row.section or "") == "document"
             if str(ex.value) in (kit if document else known):  # a row of «Документация» names a document with its code
                 continue
-            target = _target(str(ex.value), document, known, by_digits, eskd, rules)
+            target = _target(str(ex.value), document, known, by_digits, eskd, rules, str(ex.raw or ""))
             if target is None or target == str(ex.value):
                 continue
             reading = ex.raw or str(ex.value)
@@ -90,9 +93,11 @@ def _target(
     by_digits: dict[str, set[str]],
     eskd: Designations,
     rules: RowDesignations,
+    raw: str = "",
 ) -> str | None:
     """The designation of the kit the row was read for, or None when there is none or more than one. ``value`` is
-    the reading as the grammars normalized it: a code of a document they gave back, «С5» read for «СБ», is kept."""
+    the reading as the grammars normalized it: a code of a document they gave back, «С5» read for «СБ», is kept;
+    ``raw`` is the reading as OCR gave it, with a letter of a pair it read as a digit."""
     words = _SEPARATORS.sub(" ", eskd.cyrillic(value.upper())).split()
     code = words[-1] if len(words) > 1 and words[-1] in eskd.words.document_codes else None
     read = digits(" ".join(words[:-1] if code else words))
@@ -101,6 +106,11 @@ def _target(
     bases = by_digits.get(read, set())
     if not bases and rules.one_digit:
         bases = {b for d, group in by_digits.items() if one_digit_apart(read, d) for b in group}
+    letter = _letter(value)
+    if letter is None and any(_letter(b) for b in bases):
+        letter = _letter_read_as_digit(raw, rules)
+    if letter is not None:
+        bases = {b for b in bases if _letter(b) == letter}
     if len(bases) != 1:
         return None
     (base,) = bases
@@ -108,3 +118,15 @@ def _target(
         coded = sorted(d for d in known if base_designation(d) == base and doc_code(d))
         return coded[0] if len(coded) == 1 else None
     return f"{base} {code}" if code else base
+
+
+def _letter(designation: str) -> str | None:
+    m = _LETTER.search(base_designation(designation))
+    return m.group(1) if m else None
+
+
+def _letter_read_as_digit(raw: str, rules: RowDesignations) -> str | None:
+    """The letter of a pair a reading writes as a digit after the number, «А1Б23-1234567-6»; the number of an
+    execution has two digits or three."""
+    m = re.search(r"\d\s?[-–—]\s?(\d)\s*$", raw)
+    return rules.letter_digits.get(m.group(1)) if m else None

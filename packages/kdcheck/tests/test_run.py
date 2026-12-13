@@ -16,7 +16,7 @@ from kdcheck.extract import review
 from kdcheck.ingest.document import MM_PT, LoadedDocument, Page
 from kdcheck.ingest.text import Line
 from kdcheck.pipeline import BaselinePipeline
-from kdcheck.schemas import DocumentInfo, Extracted, Report
+from kdcheck.schemas import DocumentInfo, Extracted, Report, SourceRef
 from PIL import Image
 from reportlab.pdfgen.canvas import Canvas
 
@@ -359,6 +359,41 @@ def test_a_specification_kept_one_sheet_per_file_is_one_document(tmp_path, setti
     second.unlink()  # the title block of the first sheet still counts two
     lost = BaselinePipeline(settings).run(kit, kit_id="t", kit_name="t")
     assert ("B1.SHEETS.001", root) in {(x.rule_id, x.designation) for x in lost.discrepancies}
+
+
+@pytest.mark.parametrize(
+    ("file_name", "method", "read", "want"),
+    [
+        ("АБВГ.303411.100 СБ Редуктор.tif", "ocr", "АВВГ.303411.100", "АБВГ.303411.100"),  # a letter misread
+        ("АБВГ.303411.100 СБ Редуктор.tif", "ocr", "АБВГ.303411.180", "АБВГ.303411.180"),  # a digit read as another
+        ("АБВГ.303411.100 СБ Редуктор.pdf", "text_layer", "АВВГ.303411.100", "АВВГ.303411.100"),  # as written
+        ("АБВГ.303411.101 Корпус.tif", "ocr", "АВВГ.303411.100", "АВВГ.303411.100"),  # no assembly drawing first
+    ],
+)
+def test_a_specification_after_an_assembly_drawing_in_its_file_is_named_by_the_file(
+    settings, file_name, method, read, want
+):
+    """The specification on page 2 of the file of the assembly drawing «… СБ» (ADR-0035) takes the designation of the
+    file name without the code when OCR misread a letter of it, by the rules of ADR-0022."""
+    info = DocumentInfo(id="d", file_name=file_name, path=file_name, first_page=2, kind="specification")
+    doc = LoadedDocument(info, Path(file_name))
+    source = SourceRef(document_id="d", page=2, bbox=(0.7, 0.9, 0.95, 0.93), text=read, method=method)
+    assert BaselinePipeline(settings)._designation(doc, Extracted(value=read, raw=read, source=source)) == want
+
+
+@pytest.mark.parametrize(
+    ("file_name", "kind", "want"),
+    [
+        ("АБВГ.303411.100 СБ Редуктор.tif", "specification", "АБВГ.303411.100"),
+        ("АБВГ.303411.100 СБ Редуктор.tif", "part_drawing", None),  # the file names its first document only
+        ("АБВГ.303411.101 Корпус.tif", "specification", None),
+    ],
+)
+def test_a_specification_after_an_assembly_drawing_whose_designation_is_unread_takes_the_file_name(
+    settings, file_name, kind, want
+):
+    info = DocumentInfo(id="d", file_name=file_name, path=file_name, first_page=2, kind=kind)
+    assert BaselinePipeline(settings)._filename_designation(info) == want
 
 
 @pytest.mark.parametrize(

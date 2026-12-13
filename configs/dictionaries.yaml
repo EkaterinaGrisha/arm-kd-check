@@ -278,6 +278,8 @@ row_designations:                # designations of specification rows checked ag
                                  # have five (ADR-0016), those of the classifier nine
   one_digit: true                # the digits may differ by one dropped or doubled, a thin «1» most often; a digit read as
                                  # another never: neighbouring documents differ by one digit
+  letter_digits: {"5": Б, "6": Б} # PP-OCRv5 reads the letter of a pair «-Б» as «-5» or «-6», which the grammar drops: a
+                                 # row so read names the item «-Б» of the kit, where the kit has items told by letters
 
 file_designations:               # the designation of a title block read from a raster against the designation of its file
                                  # name (ADR-0022): the file name is typed, the reading may miss a letter of the code of the

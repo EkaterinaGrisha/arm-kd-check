@@ -420,6 +420,7 @@ class RowDesignations(Section):
     methods: tuple[Literal["text_layer", "ocr", "vlm"], ...]  # rows read this way are checked
     min_digits: int = Field(ge=1)  # a reading with fewer digits names nothing
     one_digit: bool  # the digits may differ by one digit dropped or doubled, never by one read as another
+    letter_digits: dict[str, str] = {}  # a digit OCR reads for the letter of a pair «-А», «-Б» → the letter
 
 
 class FileDesignations(Section):

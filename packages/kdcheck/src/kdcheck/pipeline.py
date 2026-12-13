@@ -393,25 +393,28 @@ class BaselinePipeline:
         text_pages = [p for p in doc.pages if p.lines]
         if not text_pages:
             return self._scan_without_text(doc)
-        if any(specification.is_specification(p, forms) for p in text_pages[: forms.specification.header_pages]):
+        page = text_pages[0]
+        geom = title_block.locate(page, forms)
+        # the headers of a long table on the field of an assembly drawing reach the top of an A3 sheet, where the
+        # headers of a specification are looked for; the title block of form 1 tells the drawing
+        on_field = geom is not None and geom.form == 1 and specification.field_table(page, geom, forms) is not None
+        pages = text_pages[: forms.specification.header_pages]
+        if not on_field and any(specification.is_specification(p, forms) for p in pages):
             spec = specification.parse(doc, forms, self.eskd)
             self._read_spec_cells(doc, spec)
             info.kind = "specification"
             info.designation = self._designation(doc, spec.designation) or self._filename_designation(info)
             info.name = _str(spec.name)
-            head = title_block.locate(text_pages[0], forms)
-            later = title_block.later_sheet(doc, text_pages[0], forms, self.eskd) if head is None else None
+            later = title_block.later_sheet(doc, page, forms, self.eskd) if geom is None else None
             if later is not None:
                 self._set_sheet(doc, later.sheet, "later")
             else:
-                self._set_sheet(doc, None, "first" if head is not None and head.form == 2 else None)
+                self._set_sheet(doc, None, "first" if geom is not None and geom.form == 2 else None)
             if self._text_document(doc, spec):
                 return None
             if not spec.rows:
                 info.status, info.problem = "warning", "Спецификация распознана, но строки таблицы не найдены"
             return spec
-        page = text_pages[0]
-        geom = title_block.locate(page, forms)
         if geom is not None and geom.form == 2:
             spec = specification.parse(doc, forms, self.eskd)
             self._read_spec_cells(doc, spec)
@@ -530,7 +533,7 @@ class BaselinePipeline:
         found: dict[str, Extracted] = {}
         for pg in doc.pages:
             field = [ln for ln in pg.lines if not in_block(pg, ln)]
-            for ln, variant in self._variants_under_base(field, base):
+            for ln, variant in self._variants_under_base(field, base, pg.method == "ocr"):
                 found.setdefault(
                     variant, Extracted(value=variant, raw=ln.text, source=doc.source(pg, ln.bbox, ln.text))
                 )
@@ -557,18 +560,21 @@ class BaselinePipeline:
                         found[variant] = Extracted(value=variant, raw=text, source=source)
         return list(found.values())
 
-    def _variants_under_base(self, lines: list[Line], base: str) -> list[tuple[Line, str]]:
+    def _variants_under_base(self, lines: list[Line], base: str, ocr: bool = False) -> list[tuple[Line, str]]:
         """A table of variants writes «-10» alone below the full designation of the part, in its column (GOST 2.113,
         5.3): each such line with the variant it names. The column reaches from the line left of the designation on
         its row to the line right of it, the number and the length of a row of the table; a designation alone on its
         row gives its own width. A CAD program may set the designation to the left of its column and «-10» to the
-        centre of it."""
+        centre of it. On a page read by ``ocr`` the letters of the designation come misread, «СРРН» for «СПРН» or
+        «P5c21» for «П5С21», while its digits stay: a word with the digits of the part is the designation."""
         overlap = self.settings.forms.tech_requirements.row_overlap
+        own = digits(base)
         found = []
         for row in tech_requirements.block_rows([ln for ln in lines if not ln.vertical], overlap):
             for anchor in row:
                 named = self.eskd.find_designations(anchor.text)
-                if not any(split_variant(d) == (base, BASE_VARIANT) for d, _, _ in named):
+                read = ocr and any(digits(_ZERO_READ_AS_O.sub("0", w)) == own for w in anchor.text.split())
+                if not read and not any(split_variant(d) == (base, BASE_VARIANT) for d, _, _ in named):
                     continue
                 x0, _, x1, bottom = anchor.bbox
                 left = max((ln.bbox[2] for ln in row if ln.bbox[2] <= x0), default=x0)
@@ -859,10 +865,19 @@ class BaselinePipeline:
         return _str(read)
 
     def _filename_designation(self, info: DocumentInfo) -> str | None:
-        """The designation the file name gives; a file name names the first document of its file only."""
-        if info.first_page is not None:
-            return None
-        return self.eskd.normalize_designation(Path(info.file_name).stem, file_name=True)
+        """The designation the file name gives; a file name names the first document of its file, and the
+        specification on the pages after an assembly drawing in its file (ADR-0035), the specification of that
+        assembly, by its designation without the code «СБ»."""
+        named = self.eskd.normalize_designation(Path(info.file_name).stem, file_name=True)
+        if info.first_page is None:
+            return named
+        if (
+            named is not None
+            and info.kind == "specification"
+            and doc_code(named) == self.eskd.words.assembly_drawing_code
+        ):
+            return base_designation(named)
+        return None
 
     def _filename_name(self, info: DocumentInfo) -> str | None:
         if info.first_page is not None:
