@@ -1,0 +1,184 @@
+{
+  "kit": "arm-3",
+  "gold": "arm-3",
+  "vlm": false,
+  "run": {
+    "date": "2026-12-05",
+    "seconds": 1.1,
+    "machine": "Darwin arm64, Python 3.11.15",
+    "reader": "OCR",
+    "cache": true,
+    "config_sha256": "b458634190b5755db06dddf3923484be9c679891d6717e86404eef7592150a72",
+    "engines": {
+      "pdfium": "156.0.8076.0",
+      "pypdfium2": "5.14.0",
+      "PP-OCRv5_mobile_det": "onnx sha256:6bdf743af375, onnxruntime 1.31.0",
+      "eslav_PP-OCRv5_mobile_rec": "onnx sha256:984c0413f06b, onnxruntime 1.31.0",
+      "hunspell ru_RU": "sqlite sha256:c07203665a7f",
+      "pillow": "13.0.0"
+    }
+  },
+  "gold_sha256": "3b27bb63f1f420266d06ec8f7e03329d2bcc9e3354ae6b825e262cc0300f9c97",
+  "documents": 12,
+  "root": true,
+  "tree": {
+    "edges": 48,
+    "report_edges": 48,
+    "found": 48,
+    "quantity_checked": 48,
+    "quantity_right": 48,
+    "recall_interval": [
+      1.0,
+      1.0
+    ],
+    "precision_interval": [
+      1.0,
+      1.0
+    ]
+  },
+  "block1": {
+    "labelled": false,
+    "findings": 5,
+    "preliminary": 0,
+    "hidden": 0,
+    "sure_right": 0,
+    "sure_extra": 0,
+    "by_type": {}
+  },
+  "shares": {
+    "title_block": {
+      "values": 66,
+      "right": 58,
+      "missed": 6,
+      "extra": 0,
+      "interval": [
+        0.7719298245614035,
+        0.9583333333333334
+      ]
+    },
+    "requirement": {
+      "values": 20,
+      "right": 17,
+      "missed": 0,
+      "extra": 2,
+      "interval": [
+        0.6,
+        1.0
+      ]
+    },
+    "row": {
+      "values": 152,
+      "right": 152,
+      "missed": 0,
+      "extra": 0,
+      "interval": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "parameters": {
+    "ТТ:general_tolerance": {
+      "expected": 10,
+      "found": 4,
+      "valued": 4,
+      "value_right": 4,
+      "interval": [
+        0.1,
+        0.7
+      ]
+    },
+    "поле:roughness": {
+      "expected": 10,
+      "found": 10,
+      "valued": 10,
+      "value_right": 10,
+      "interval": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "regions": {
+    "параметр": {
+      "values": 14,
+      "right": 14
+    }
+  },
+  "calibration": {
+    "title_block": {
+      "status": {
+        "ok": {
+          "right": 58,
+          "wrong": 2
+        }
+      },
+      "method": {
+        "text_layer": {
+          "right": 58,
+          "wrong": 2
+        }
+      },
+      "confidence": {
+        "0.95": {
+          "right": 58,
+          "wrong": 2
+        }
+      }
+    },
+    "requirement": {
+      "status": {
+        "ok": {
+          "right": 17,
+          "wrong": 5
+        }
+      },
+      "method": {
+        "text_layer": {
+          "right": 17,
+          "wrong": 5
+        }
+      },
+      "confidence": {
+        "0.95": {
+          "right": 17,
+          "wrong": 5
+        }
+      }
+    },
+    "row": {
+      "status": {
+        "ok": {
+          "right": 152
+        }
+      },
+      "method": {
+        "text_layer": {
+          "right": 152
+        }
+      },
+      "confidence": {
+        "0.95": {
+          "right": 152
+        }
+      }
+    },
+    "parameter": {
+      "status": {
+        "ok": {
+          "right": 14
+        }
+      },
+      "method": {
+        "text_layer": {
+          "right": 14
+        }
+      },
+      "confidence": {
+        "0.95": {
+          "right": 14
+        }
+      }
+    }
+  }
+}

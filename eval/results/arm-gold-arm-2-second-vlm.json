@@ -1,0 +1,261 @@
+{
+  "kit": "arm-2",
+  "gold": "second/arm-2",
+  "vlm": true,
+  "run": {
+    "date": "2026-12-13",
+    "seconds": 405.1,
+    "machine": "Darwin arm64, Python 3.11.15",
+    "reader": "OCR и модель qwen3.6-35b-a3b-mlx",
+    "cache": true,
+    "config_sha256": "84f12422b62f25bf9528d12045d2708831ca0e837de60760c0464ee81aa8e7ff",
+    "engines": {
+      "pdfium": "156.0.8076.0",
+      "pypdfium2": "5.14.0",
+      "PP-OCRv5_mobile_det": "onnx sha256:6bdf743af375, onnxruntime 1.31.0",
+      "eslav_PP-OCRv5_mobile_rec": "onnx sha256:984c0413f06b, onnxruntime 1.31.0",
+      "hunspell ru_RU": "sqlite sha256:c07203665a7f",
+      "qwen3.6-35b-a3b-mlx": "drawing_field.v1 sha256:44453a652297; weights lmstudio-community/Qwen3.6-35B-A3B-MLX-4bit sha256:d7f5b72b4795",
+      "pillow": "13.0.0"
+    }
+  },
+  "gold_sha256": "9a3dd52eb21cf3fb66abb21dc0c845e44b7312e76877274eec2a17f5acc01ff3",
+  "documents": 12,
+  "root": false,
+  "tree": {
+    "edges": 20,
+    "report_edges": 17,
+    "found": 17,
+    "quantity_checked": 13,
+    "quantity_right": 13,
+    "recall_interval": [
+      0.64,
+      1.0
+    ],
+    "precision_interval": [
+      1.0,
+      1.0
+    ]
+  },
+  "block1": {
+    "labelled": false,
+    "findings": 65,
+    "preliminary": 1,
+    "hidden": 0,
+    "sure_right": 0,
+    "sure_extra": 0,
+    "by_type": {}
+  },
+  "shares": {
+    "title_block": {
+      "values": 69,
+      "right": 64,
+      "missed": 2,
+      "extra": 0,
+      "interval": [
+        0.8732394366197183,
+        0.9733333333333334
+      ]
+    },
+    "requirement": {
+      "values": 21,
+      "right": 15,
+      "missed": 5,
+      "extra": 4,
+      "interval": [
+        0.36,
+        1.0
+      ]
+    },
+    "row": {
+      "values": 90,
+      "right": 86,
+      "missed": 0,
+      "extra": 0,
+      "interval": [
+        0.9175257731958762,
+        1.0
+      ]
+    }
+  },
+  "parameters": {
+    "ТТ:coating": {
+      "expected": 4,
+      "found": 3,
+      "interval": [
+        0.25,
+        1.0
+      ]
+    },
+    "ТТ:general_tolerance": {
+      "expected": 6,
+      "found": 6,
+      "valued": 6,
+      "value_right": 6,
+      "interval": [
+        1.0,
+        1.0
+      ]
+    },
+    "поле:dimension_tolerance": {
+      "expected": 3,
+      "found": 2,
+      "valued": 2,
+      "value_right": 2,
+      "extra": 2,
+      "interval": [
+        0.5,
+        1.0
+      ]
+    },
+    "поле:roughness": {
+      "expected": 5,
+      "found": 5,
+      "valued": 5,
+      "value_right": 5,
+      "interval": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "regions": {
+    "параметр": {
+      "values": 16,
+      "right": 16
+    }
+  },
+  "calibration": {
+    "title_block": {
+      "status": {
+        "conflict": {
+          "wrong": 3,
+          "right": 2
+        },
+        "low_confidence": {
+          "right": 1
+        },
+        "ok": {
+          "right": 61
+        }
+      },
+      "method": {
+        "ocr": {
+          "right": 61
+        },
+        "vlm": {
+          "right": 3,
+          "wrong": 3
+        }
+      },
+      "confidence": {
+        "0.70": {
+          "right": 5,
+          "wrong": 3
+        },
+        "0.80": {
+          "right": 6
+        },
+        "0.90": {
+          "right": 1
+        },
+        "0.95": {
+          "right": 52
+        }
+      }
+    },
+    "requirement": {
+      "status": {
+        "low_confidence": {
+          "wrong": 5,
+          "right": 7
+        },
+        "ok": {
+          "right": 8
+        }
+      },
+      "method": {
+        "vlm": {
+          "wrong": 5,
+          "right": 15
+        }
+      },
+      "confidence": {
+        "0.70": {
+          "wrong": 5,
+          "right": 7
+        },
+        "0.95": {
+          "right": 8
+        }
+      }
+    },
+    "row": {
+      "status": {
+        "conflict": {
+          "right": 13,
+          "wrong": 4
+        },
+        "low_confidence": {
+          "right": 15
+        },
+        "ok": {
+          "right": 58
+        }
+      },
+      "method": {
+        "ocr": {
+          "right": 73
+        },
+        "vlm": {
+          "right": 13,
+          "wrong": 4
+        }
+      },
+      "confidence": {
+        "0.70": {
+          "right": 28,
+          "wrong": 4
+        },
+        "0.95": {
+          "right": 58
+        }
+      }
+    },
+    "parameter": {
+      "status": {
+        "low_confidence": {
+          "right": 12,
+          "wrong": 2
+        },
+        "ok": {
+          "right": 4
+        }
+      },
+      "method": {
+        "ocr": {
+          "right": 6
+        },
+        "vlm": {
+          "right": 10,
+          "wrong": 2
+        }
+      },
+      "confidence": {
+        "0.70": {
+          "right": 7,
+          "wrong": 2
+        },
+        "0.80": {
+          "right": 4
+        },
+        "0.90": {
+          "right": 1
+        },
+        "0.95": {
+          "right": 4
+        }
+      }
+    }
+  }
+}
