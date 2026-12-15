@@ -2,7 +2,8 @@
 
     python -m arm_web build-demo
 
-Writes to ``frontend/public/demo``, so the demo report opens in the web UI without a server.
+Writes to ``frontend/public/demo``, so the demo report opens in the web UI without a server. The kit itself comes
+from the generator: ``uv run python -m synth.demo_kit samples/demo_kit``.
 """
 
 from __future__ import annotations

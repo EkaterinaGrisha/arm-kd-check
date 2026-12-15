@@ -1,6 +1,6 @@
 # arm-2: ядро против эталона
 
-Получено `uv run python eval/arm_gold.py arm-2 --second` 2026-12-13; Darwin arm64, Python 3.11.15; чтение: OCR, прочтения из кэша; хэш настроек `cd3c80825edc`. Эталон — `data/arm/gold/second/arm-2.json`, вне git, его sha256 `9a3dd52eb21c`; документов в нём 12. Верное значение — по правилу gold/README.md. Значения и находки с обозначениями заказчика — в `data/arm/eval`, здесь только числа.
+Получено `uv run python eval/arm_gold.py arm-2 --second` 2026-12-13; Darwin arm64, Python 3.11.15; чтение: OCR, прочтения из кэша; хэш настроек `cd3c80825edc`. Эталон — `data/arm/gold/second/arm-2.json`, вне git, его sha256 `9a3dd52eb21c`; документов в нём 12. Верное значение — по правилу [gold/README.md](../gold/README.md#что-считается-верным-извлечением). Значения и находки с обозначениями заказчика — в `data/arm/eval`, здесь только числа.
 
 ## Блок 1
 

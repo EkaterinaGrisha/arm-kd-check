@@ -9,4 +9,17 @@
 | `tech_requirements.v1.txt` | текст блока технических требований строка за строкой, ответ в JSON |
 | `drawing_field.v1.txt` | допуски размеров, допуски формы и расположения и шероховатость на фрагменте поля чертежа детали, ответ в JSON |
 
+Промпты сравнения моделей читает только замер `eval/vlm_bench.py` (результат в [eval/results/vlm-bench.md](../eval/results/vlm-bench.md)):
+
+| Файл | Задача |
+| --- | --- |
+| `bench_sheet_fields.v1.txt` | поля основной надписи со всего листа, ответ в JSON |
+| `bench_requirements.v1.txt` | текст блока технических требований, ответ в JSON |
+| `bench_ocr_plain.v1.txt` | весь текст изображения для модели распознавания, которая принимает инструкцию |
+| `bench_ocr_paddle.v1.txt` | команда распознавания PaddleOCR-VL |
+| `bench_ocr_markdown.v1.txt` | распознавание в Markdown, промпт из карточки Qianfan-OCR |
+| `bench_ocr_lighton.v1.txt` | пустой: LightOnOCR-3 получает только изображение |
+| `bench_ocr_dots.v1.txt` | текст изображения, промпт `prompt_ocr` из репозитория dots.mocr |
+| `bench_ocr_unlimited.v1.txt` | разбор документа, промпт из карточки Unlimited-OCR |
+
 Каталог промптов задаёт `ARM_PROMPTS_DIR`, по умолчанию `prompts/` рабочей копии.

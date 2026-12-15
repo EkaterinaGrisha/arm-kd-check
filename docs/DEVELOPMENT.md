@@ -2,7 +2,7 @@
 
 ## Окружение
 
-Python-часть собрана как рабочее пространство [uv](https://docs.astral.sh/uv/) из ядра `packages/kdcheck` и API `backend`, версии закреплены в `uv.lock`.
+Python-часть собрана как рабочее пространство [uv](https://docs.astral.sh/uv/) из ядра `packages/kdcheck`, API `backend` и генератора синтетических комплектов `synth`, версии закреплены в `uv.lock`. Генератор и код замеров `eval/` в образ и в `backend/requirements.txt` не входят.
 
 ```bash
 uv sync --all-packages --all-extras    # окружение .venv со всеми зависимостями и инструментами
@@ -38,9 +38,35 @@ CI (`.github/workflows/ci.yml`) выполняет те же проверки н
 
 ## Тесты
 
-Тесты ядра и API лежат в `packages/kdcheck/tests` и `backend/tests`. Ячейки сканов в тестах читает Tesseract, потому что `conftest.py` подставляет пустой каталог моделей. Тесты распознавателя PP-OCRv5 берут файлы фикстурой `ppocr_models` и пропускаются, если `models/ppocr` пуст.
+Тесты ядра, API, генератора и замеров лежат в `packages/kdcheck/tests`, `backend/tests`, `synth/tests` и `eval/tests`. Ячейки сканов в тестах читает Tesseract, потому что `conftest.py` подставляет пустой каталог моделей. Тесты распознавателя PP-OCRv5 берут файлы фикстурой `ppocr_models` и пропускаются, если `models/ppocr` пуст.
 
 У каждого правила Блока 1 в `test_completeness.py` есть тест, где оно срабатывает, и тест на близкий случай, где оно молчит. Демо-комплект `samples/demo_kit` с эталоном `samples/demo_kit_truth.json` проверяет весь конвейер: тесты API сверяют с эталоном расхождения и статусы проблемных файлов, тесты ядра — значения основных надписей, прочитанные с текстового слоя и распознаванием.
+
+## Повторение замеров
+
+Каждый файл в `eval/results/` начинается с команды, которой он получен, даты, машины и версий компонентов. Все замеры описаны в [eval/README.md](../eval/README.md), правило верного извлечения одно для всех и записано в [eval/gold/README.md](../eval/gold/README.md). Корпуса и промежуточные данные пишутся в `data/`, вне git.
+
+Итоговые числа контроля комплектности получены на четвёртом контрольном наборе. Генератор собирает его по параметрам и сиду из манифеста `eval/heldout_v4_corpus.json`, `verify` сверяет sha256 каждого файла с манифестом:
+
+```bash
+uv run python -m synth.heldout build data/synth/heldout-v4 --version v4
+uv run python -m synth.heldout verify data/synth/heldout-v4 --version v4
+uv run python eval/synth_kits.py --heldout v4                             # без модели
+uv run python eval/synth_kits.py --heldout v4 --vlm qwen3.6-35b-a3b-mlx   # с моделью на сервере из configs/models.yaml
+```
+
+Доля верных значений по видам документов и классам качества:
+
+```bash
+uv run --group augraphy python -m synth.stress build data/synth/stress   # сканы с сильными искажениями, только Python 3.11
+uv run python eval/reading_errors.py build             # корпус в data/synth/reading и манифест eval/reading_corpus.json
+uv run python eval/reading_errors.py run --stress
+uv run python eval/reading_errors.py run --vlm --stress
+```
+
+Сравнение моделей повторяет `eval/vlm_bench.py` с моделями на локальном сервере по одной; реальные сканы для него скачивает `eval/open_drawings.py fetch` по реестру `eval/open_drawings.csv`.
+
+Сборка корпусов повторяет файлы байт в байт на той же платформе с теми же версиями библиотек, они записаны в манифестах. На другой платформе `verify` покажет отличающиеся файлы, и числа распознавания могут сдвинуться. Замеры на комплектах заказчика (`arm_kits.py`, `arm_gold.py`, `arm_mutations.py`) требуют самих комплектов и их эталонной разметки, которые в репозиторий не входят.
 
 ## Правила кода
 
